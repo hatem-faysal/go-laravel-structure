@@ -1,6 +1,7 @@
 package generated
 
 import (
+	"go/format"
 	"strings"
 	"testing"
 )
@@ -46,5 +47,24 @@ func TestYourOwnFileIsKept(t *testing.T) {
 	mine := "package commands\n"
 	if action, _ := decide(&mine); action != Keep {
 		t.Errorf("got %v", action)
+	}
+}
+
+func TestUneditedFileFrom010IsUpdated(t *testing.T) {
+	// 0.1.0 wrote the checksum line right after the code, without a blank line.
+	old := template + checksumPrefix + checksum(template) + "\n"
+	if action, _ := Decide("Make.go", &old, template+"// new\n"); action != Write {
+		t.Errorf("got %v", action)
+	}
+}
+
+func TestStampedFileIsFormatted(t *testing.T) {
+	stamped := Stamp(template)
+	formatted, err := format.Source([]byte(stamped))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(formatted) != stamped {
+		t.Errorf("gofmt changes the file:\n%s", formatted)
 	}
 }

@@ -545,6 +545,7 @@ How it reads, coming from Laravel PHP:
 | `show(Post $post)` (route model binding) | `model.FromRoute[models.Post](r, "post")`; a missing id returns `404` |
 | `store(StorePostRequest $request)` | `r.Validate[requests.StorePostRequest]()` |
 | `return response()->json($post, 201)` | `web.Created(post)` |
+| `return view('posts.index', ['posts' => $posts])` | `web.View("posts.index", map[string]any{"Posts": posts})` |
 
 ### 6. Routes
 
@@ -571,6 +572,50 @@ func API(route *routing.Router, cfg *config.Config) {
 ```
 
 Check the routes with `go run . route:list`.
+
+### A page with a view
+
+Views are Laravel's Blade files, written with Go's `html/template`, in `resources/views`. Name them with dots, as in Laravel PHP: `posts.index` is `resources/views/posts/index.html`. Every value is escaped, as `{{ }}` does in Blade.
+
+`resources/views/posts/index.html`:
+
+```html
+<!doctype html>
+<html>
+<body>
+    <h1>Posts</h1>
+    <ul>
+    {{range .Posts}}
+        <li><a href="/posts/{{.ID}}">{{.Title}}</a></li>
+    {{else}}
+        <li>No posts yet.</li>
+    {{end}}
+    </ul>
+</body>
+</html>
+```
+
+A method in `PostController`:
+
+```go
+// Page shows the posts page: GET /posts
+func (PostController) Page(r *web.Request) *web.Response {
+	posts, err := model.Query[models.Post]().Latest("created_at").Get(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+
+	return web.View("posts.index", map[string]any{"Posts": posts})
+}
+```
+
+And its route, in `routes/web.go`:
+
+```go
+route.Get("/posts", controllers.PostController{}.Page)
+```
+
+While `npm run dev` runs, a view you save shows on the next request, without a restart.
 
 ### 7. Try it
 

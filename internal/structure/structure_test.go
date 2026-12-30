@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"errors"
 	"fmt"
+	"go/format"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -154,6 +155,16 @@ func TestConvert(t *testing.T) {
 	}
 	if readme := read(t, root, "README.md"); strings.Contains(readme, "handlers/") {
 		t.Errorf("README.md still names handlers/:\n%s", readme)
+	}
+
+	for _, path := range p.Written() {
+		if !strings.HasSuffix(path, ".go") {
+			continue
+		}
+		contents := read(t, root, path)
+		if formatted, err := format.Source([]byte(contents)); err != nil || string(formatted) != contents {
+			t.Errorf("%s isn't formatted as gofmt does (%v)", path, err)
+		}
 	}
 
 	if again := convert(t, root); !again.Empty() {

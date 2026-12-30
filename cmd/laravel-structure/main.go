@@ -16,7 +16,7 @@ import (
 	"github.com/hatem-faysal/go-laravel-structure/templates/generator"
 )
 
-const version = "0.1.0"
+const version = "0.1.1"
 
 func main() {
 	options := structure.Options{}

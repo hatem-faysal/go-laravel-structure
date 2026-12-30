@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- The files the tool installs (`config/database.go`, `app/Console/Commands/`) are formatted as `gofmt` formats them, so `gofmt -l .` stays empty. Running the tool again updates the files 0.1.0 installed, unless you edited them.
+- README: a page with a view, as Blade does in Laravel PHP.
+
 ## 0.1.0
 
 The first release: everything [cargo-laravel-structure](https://github.com/hatem-faysal/cargo-laravel-structure) 0.7.0 does for Laravel for Rust, for Laravel for Go.
