@@ -1,0 +1,25 @@
+package migrations
+
+import (
+	"cmp"
+	"context"
+
+	"go.laravel.com/cache"
+	"go.laravel.com/config"
+	"go.laravel.com/schema"
+)
+
+func createCacheTable(ctx context.Context) error {
+	return cache.CreateTables(ctx)
+}
+
+// rollbackCreateCacheTable undoes createCacheTable, as down() does in Laravel PHP. It drops
+// the tables that DB_CACHE_TABLE and DB_CACHE_LOCK_TABLE name, as cache.CreateTables creates
+// them.
+func rollbackCreateCacheTable(ctx context.Context) error {
+	settings := config.From(ctx).Cache
+	if err := schema.DropIfExists(ctx, cmp.Or(settings.LockTable, "cache_locks")); err != nil {
+		return err
+	}
+	return schema.DropIfExists(ctx, cmp.Or(settings.Table, "cache"))
+}

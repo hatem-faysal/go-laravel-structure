@@ -1,0 +1,33 @@
+package migrations
+
+import (
+	"cmp"
+	"context"
+
+	"go.laravel.com/config"
+	"go.laravel.com/queue"
+	"go.laravel.com/schema"
+)
+
+func createJobsTable(ctx context.Context) error {
+	return queue.CreateTables(ctx)
+}
+
+// rollbackCreateJobsTable undoes createJobsTable, as down() does in Laravel PHP. It drops the
+// tables that queue.CreateTables creates, with the names DB_QUEUE_TABLE,
+// DB_QUEUE_FAILED_TABLE and the queue's batch settings give them.
+func rollbackCreateJobsTable(ctx context.Context) error {
+	settings := config.From(ctx).Queue
+	tables := []string{
+		cmp.Or(settings.Batches.JobsTable, "job_batch_jobs"),
+		cmp.Or(settings.Batches.Table, "job_batches"),
+		cmp.Or(settings.Failed.Table, "failed_jobs"),
+		cmp.Or(settings.Connections["database"].Table, "jobs"),
+	}
+	for _, table := range tables {
+		if err := schema.DropIfExists(ctx, table); err != nil {
+			return err
+		}
+	}
+	return nil
+}

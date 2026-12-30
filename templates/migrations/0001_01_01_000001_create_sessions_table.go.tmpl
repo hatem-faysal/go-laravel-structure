@@ -1,0 +1,20 @@
+package migrations
+
+import (
+	"cmp"
+	"context"
+
+	"go.laravel.com/config"
+	"go.laravel.com/schema"
+	"go.laravel.com/session"
+)
+
+func createSessionsTable(ctx context.Context) error {
+	return session.CreateTable(ctx)
+}
+
+// rollbackCreateSessionsTable undoes createSessionsTable, as down() does in Laravel PHP. It
+// drops the table that SESSION_TABLE names, as session.CreateTable creates it.
+func rollbackCreateSessionsTable(ctx context.Context) error {
+	return schema.DropIfExists(ctx, cmp.Or(config.From(ctx).Session.Table, "sessions"))
+}
